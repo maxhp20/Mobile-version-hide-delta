@@ -1,0 +1,121 @@
+-- Hide Delta + ultra small but still clickable "H" button
+
+local gethui = gethui or get_hidden_gui or function()
+    return game:GetService("CoreGui")
+end
+
+local hidden = true
+
+local function isDeltaGui(gui)
+    if not gui:IsA("ScreenGui") then return false end
+
+    local img = gui:FindFirstChildOfClass("ImageButton") or gui:FindFirstChildOfClass("ImageLabel")
+    if img then
+        local id = tostring(img.Image):lower()
+        if id:find("logo") or id:find("ninja") or id:find("delta") or id:find("hood") then
+            return true
+        end
+    end
+
+    if gui:FindFirstChild("Console")
+    or gui:FindFirstChild("Executor")
+    or gui:FindFirstChild("ScriptHub")
+    or gui:FindFirstChild("IsTween")
+    or gui:FindFirstChild("Home") then
+        return true
+    end
+
+    return false
+end
+
+local function hideDelta()
+    for _, gui in pairs(gethui():GetChildren()) do
+        if isDeltaGui(gui) then
+            gui.Enabled = false
+        end
+    end
+    hidden = true
+end
+
+local function showDelta()
+    for _, gui in pairs(gethui():GetChildren()) do
+        if isDeltaGui(gui) then
+            gui.Enabled = true
+        end
+    end
+    hidden = false
+end
+
+-- Ultra small H button + big invisible hitbox
+local function createHButton()
+    if gethui():FindFirstChild("DeltaHButton") then return end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "DeltaHButton"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.Parent = gethui()
+
+    -- Visible tiny button
+    local btn = Instance.new("TextButton")
+    btn.Name = "H"
+    btn.Size = UDim2.new(0, 14, 0, 14)          -- very small
+    btn.Position = UDim2.new(0, 8, 0.5, -7)
+    btn.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    btn.Text = "H"
+    btn.TextColor3 = Color3.fromRGB(0, 170, 255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.AutoButtonColor = false
+    btn.BorderSizePixel = 0
+    btn.Parent = gui
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 4)
+    corner.Parent = btn
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(0, 170, 255)
+    stroke.Thickness = 1
+    stroke.Parent = btn
+
+    -- Big invisible hitbox so it's still easy to click
+    local hitbox = Instance.new("TextButton")
+    hitbox.Name = "Hitbox"
+    hitbox.Size = UDim2.new(0, 40, 0, 40)       -- large click area
+    hitbox.Position = UDim2.new(0.5, -20, 0.5, -20)
+    hitbox.BackgroundTransparency = 1
+    hitbox.Text = ""
+    hitbox.ZIndex = 2
+    hitbox.Parent = btn
+
+    local function toggle()
+        if hidden then
+            showDelta()
+            btn.TextColor3 = Color3.fromRGB(0, 255, 100)
+        else
+            hideDelta()
+            btn.TextColor3 = Color3.fromRGB(0, 170, 255)
+        end
+    end
+
+    btn.MouseButton1Click:Connect(toggle)
+    hitbox.MouseButton1Click:Connect(toggle)
+end
+
+-- Start hidden
+hideDelta()
+createHButton()
+
+-- Keep forcing hide
+task.spawn(function()
+    while true do
+        task.wait(0.4)
+        if hidden then
+            hideDelta()
+        end
+    end
+end)
+
+print("Loaded → Tiny H button (still easy to tap)")
